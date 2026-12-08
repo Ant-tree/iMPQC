@@ -1,0 +1,4 @@
+module OQSBridge {
+    header "OQSBridge.h"
+    export *
+}
