@@ -1,17 +1,15 @@
 # macOS
 .DS_Store
 
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
 # Xcode
-build/
 DerivedData/
 *.xcuserstate
 xcuserdata/
-*.xcscmblueprint
-*.xccheckout
-*.moved-aside
-
-# Swift Package Manager
-.build/
 
 # Redundant archive (the unzipped liboqs.xcframework is tracked instead)
 Frameworks/*.zip

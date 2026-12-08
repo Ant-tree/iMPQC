@@ -1,8 +1,9 @@
 // iMPQC.swift
 // Swift wrappers around liboqs for ML-KEM-768 (FIPS 203) and ML-DSA-44 (FIPS 204).
 import Foundation
+import COQSBridge
 
-enum PQCError: Error {
+public enum PQCError: Error {
     case unsupportedAlgorithm
     case invalidInputLength
     case operationFailed
@@ -30,13 +31,13 @@ private func zeroize(_ data: inout Data) {
     data.resetBytes(in: 0 ..< data.count)
 }
 
-enum MLKEM768 {
-    static let publicKeyLength = Int(kem_mlkem768_public_key_length())
-    static let secretKeyLength = Int(kem_mlkem768_secret_key_length())
-    static let ciphertextLength = Int(kem_mlkem768_ciphertext_length())
-    static let sharedSecretLength = Int(kem_mlkem768_shared_secret_length())
+public enum MLKEM768 {
+    public static let publicKeyLength = Int(kem_mlkem768_public_key_length())
+    public static let secretKeyLength = Int(kem_mlkem768_secret_key_length())
+    public static let ciphertextLength = Int(kem_mlkem768_ciphertext_length())
+    public static let sharedSecretLength = Int(kem_mlkem768_shared_secret_length())
 
-    static func keypair() throws -> (publicKey: Data, secretKey: Data) {
+    public static func keypair() throws -> (publicKey: Data, secretKey: Data) {
         guard publicKeyLength > 0, secretKeyLength > 0 else { throw PQCError.unsupportedAlgorithm }
         var publicKey = Data(count: publicKeyLength)
         var secretKey = Data(count: secretKeyLength)
@@ -52,7 +53,7 @@ enum MLKEM768 {
         return (publicKey, secretKey)
     }
 
-    static func encapsulate(publicKey: Data) throws -> (ciphertext: Data, sharedSecret: Data) {
+    public static func encapsulate(publicKey: Data) throws -> (ciphertext: Data, sharedSecret: Data) {
         guard ciphertextLength > 0, sharedSecretLength > 0 else { throw PQCError.unsupportedAlgorithm }
         guard publicKey.count == publicKeyLength else { throw PQCError.invalidInputLength }
         var ciphertext = Data(count: ciphertextLength)
@@ -72,7 +73,7 @@ enum MLKEM768 {
         return (ciphertext, sharedSecret)
     }
 
-    static func decapsulate(secretKey: Data, ciphertext: Data) throws -> Data {
+    public static func decapsulate(secretKey: Data, ciphertext: Data) throws -> Data {
         guard sharedSecretLength > 0 else { throw PQCError.unsupportedAlgorithm }
         guard secretKey.count == secretKeyLength else { throw PQCError.invalidInputLength }
         guard ciphertext.count == ciphertextLength else { throw PQCError.invalidInputLength }
@@ -89,12 +90,12 @@ enum MLKEM768 {
     }
 }
 
-enum MLDSA44 {
-    static let publicKeyLength = Int(dsa_mldsa44_public_key_length())
-    static let secretKeyLength = Int(dsa_mldsa44_secret_key_length())
-    static let signatureMaxLength = Int(dsa_mldsa44_signature_max_length())
+public enum MLDSA44 {
+    public static let publicKeyLength = Int(dsa_mldsa44_public_key_length())
+    public static let secretKeyLength = Int(dsa_mldsa44_secret_key_length())
+    public static let signatureMaxLength = Int(dsa_mldsa44_signature_max_length())
 
-    static func keypair() throws -> (publicKey: Data, secretKey: Data) {
+    public static func keypair() throws -> (publicKey: Data, secretKey: Data) {
         guard publicKeyLength > 0, secretKeyLength > 0 else { throw PQCError.unsupportedAlgorithm }
         var publicKey = Data(count: publicKeyLength)
         var secretKey = Data(count: secretKeyLength)
@@ -110,7 +111,7 @@ enum MLDSA44 {
         return (publicKey, secretKey)
     }
 
-    static func sign(secretKey: Data, message: Data) throws -> Data {
+    public static func sign(secretKey: Data, message: Data) throws -> Data {
         guard signatureMaxLength > 0 else { throw PQCError.unsupportedAlgorithm }
         guard secretKey.count == secretKeyLength else { throw PQCError.invalidInputLength }
         var signature = Data(count: signatureMaxLength)
@@ -131,7 +132,7 @@ enum MLDSA44 {
         return signature
     }
 
-    static func verify(publicKey: Data, message: Data, signature: Data) -> Bool {
+    public static func verify(publicKey: Data, message: Data, signature: Data) -> Bool {
         guard publicKey.count == publicKeyLength else { return false }
         let rc = withInputPointer(publicKey) { pub in
             withInputPointer(message) { msg in

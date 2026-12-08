@@ -1,11 +1,5 @@
-//
-//  iMPQCTests.swift
-//  iMPQCTests
-//
-//  Created by hyunseok on 9/5/25.
-//
-
 import XCTest
+import Foundation
 @testable import iMPQC
 
 final class iMPQCTests: XCTestCase {
